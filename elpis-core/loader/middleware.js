@@ -19,15 +19,23 @@ const { sep } = path;
 
 
 module.exports = (app) => {
-
-    // 读取所有中间件目录 app/middleware/**/**.js 下所有的文件
-    const middlewarePath = path.resolve(app.businessPath, `.${sep}middleware`);
-    const fileList = glob.sync(path.resolve(middlewarePath, `.${sep}**${sep}**.js`))
-    
-    // 遍历所有文件目录，把内容加载到 app.middlewares 下
     const middlewares = {};
-    fileList.forEach((file) => {
-        
+
+    // 读取所有中间件目录 elpis/app/middleware/**/**.js 下所有的文件
+    const elpisMiddlewarePath = path.resolve(__dirname, `..${sep}..${sep}app${sep}middleware`);
+    const elpisFileList = glob.sync(path.resolve(elpisMiddlewarePath, `.${sep}**${sep}**.js`))
+    elpisFileList.forEach(file => {
+        handleFile(file);
+    })
+
+    // 读取 业务根目录 /app/middleware/**/**.js 下所有的文件
+    const bussinessMiddlewarePath = path.resolve(app.businessPath, `.${sep}middleware`);
+    const bussinessFileList = glob.sync(path.resolve(bussinessMiddlewarePath, `.${sep}**${sep}**.js`))
+    bussinessFileList.forEach(file => {
+        handleFile(file);
+    })
+
+    function handleFile(file) {
         // 提前文件名称
         // 截取路径 
         // 把 '-' 同意替换为驼峰式
@@ -36,11 +44,11 @@ module.exports = (app) => {
         let name = path.resolve(file);
 
         // 截取路径 app/middleware/custom-module/custom-middleware.js => custom-module/custom-middleware
-        name = name.substring( name.lastIndexOf(`middleware${sep}`) + `middleware${sep}`.length, name.lastIndexOf('.') )
+        name = name.substring(name.lastIndexOf(`middleware${sep}`) + `middleware${sep}`.length, name.lastIndexOf('.'))
 
         // 把 '-' 同意替换为驼峰式 custom-module/custom-middleware => customModule/customMiddleware
-        name = name.replace(/[_-][a-z]/ig, (s) => s.substring(1).toUpperCase() )
-    
+        name = name.replace(/[_-][a-z]/ig, (s) => s.substring(1).toUpperCase())
+
         // 挂载 middleware 到 app内存中
         let tempMiddleware = middlewares;
         const names = name.split(sep);
@@ -48,15 +56,14 @@ module.exports = (app) => {
             if (i === len - 1) {
                 // 直接挂载
                 tempMiddleware[names[i]] = require(path.resolve(file))(app);
-            }else {
+            } else {
                 if (!tempMiddleware[names[i]]) {
                     tempMiddleware[names[i]] = {};
                 }
                 tempMiddleware = tempMiddleware[names[i]];
             }
         }
-
-    })
+    }
 
     // 注意：必须使用 app.middlewares（复数）。
     // Koa 的 app.middleware（单数）是内部用于 compose 的中间件数组，

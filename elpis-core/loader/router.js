@@ -11,20 +11,25 @@ const glob = require('glob');
 const path = require('path');
 const { sep } = require('path');
 module.exports = (app) => {
+    // 实例化 koa-router
+    const router = new KoaRouter();
+
+    // elpis
+        const elpisRouterPath = path.resolve(__dirname, `..${sep}..${sep}app${sep}router`);
+    // 注册所有业务路由
+    const elpisFileList = glob.sync(path.resolve(elpisRouterPath, `.${sep}**${sep}**.js`))
+    elpisFileList.forEach((file) => {
+        require(path.resolve(file))(app, router);
+    })
+
+
     // 找到路由文件路径
     // 注意：必须是 `.${sep}router`（带点），否则 path.resolve 会把 `\router`
     // 当作盘符根路径，得到 C:\router，导致业务路由一个都加载不到
-    const routerPath = path.resolve(app.businessPath, `.${sep}router`);
-    // 实例化 koa-router
-    const router = new KoaRouter();
-    // 注册所有路由
-    const fileList = glob.sync(path.resolve(routerPath, `.${sep}**${sep}**.js`))
-    fileList.forEach((file) => {
-
-        // module.exports = (app, router) => {
-        //     router.get('/test', async (ctx, next) => {
-        // }
-  
+    const businessRouterPath = path.resolve(app.businessPath, `.${sep}router`);
+    // 注册所有业务路由
+    const businessFileList = glob.sync(path.resolve(businessRouterPath, `.${sep}**${sep}**.js`))
+    businessFileList.forEach((file) => {
         require(path.resolve(file))(app, router);
     })
 

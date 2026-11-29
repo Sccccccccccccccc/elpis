@@ -57,13 +57,19 @@ module.exports = {
 
         // 加载extend
         extendLoader(app);
-        
-        // 注册全局中间件（为用户提供自定义中间件入口）
+
+        // 注册 elpis 全局中间件
+        const elpisMiddlewarePath = path.resolve(__dirname, `..${sep}app${sep}middleware.js`);
+        const elpisMiddleware = require(elpisMiddlewarePath);
+        elpisMiddleware(app);
+        console.log('elpis 全局中间件已注册');
+
+        // 注册全局业务中间件（为用户提供自定义中间件入口）
         try {
             require(`${app.businessPath}${sep}middleware.js`)(app)
             console.log('全局中间件已注册');
         } catch (err) {
-            console.log('全局中间件注册失败', err);
+            console.log('全局中间件注册失败: no global busniess middleware', err);
         }
 
         // 注册路由 放到最后
@@ -72,8 +78,9 @@ module.exports = {
         // 启动服务
 
         try {
-            const port = 3000 || process.env.PORT;
-            const host = '0.0.0.0' || process.env.HOST;
+            // 注意：短路写法 `3000 || process.env.PORT` 会永远取 3000，环境变量失效，这里必须反过来
+            const port = process.env.PORT || 3343;
+            const host = process.env.HOST || '0.0.0.0';
 
             app.listen(port, host, () => {
             console.log(`elpis-core is running at http://${host}:${port}`);
