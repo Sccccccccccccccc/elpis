@@ -4,6 +4,7 @@
  */
 const glob = require("glob");
 const path = require("path");
+const fs = require("fs");
 const webpack = require("webpack");
 const merge = require('webpack-merge');
 const { VueLoaderPlugin } = require("vue-loader");
@@ -105,7 +106,7 @@ const baseConfig = {
                 test: /\.(png|jpe?g|gif)$/i,
                 use: {
                     loader: require.resolve('url-loader'),
-                    options:{
+                    options: {
                         limit: 300,
                         esModule: false,
                     }
@@ -113,17 +114,17 @@ const baseConfig = {
             },
             {
                 test: /\.css$/,
-                use: [ 
-                    require.resolve('style-loader'), 
-                    require.resolve('css-loader') 
+                use: [
+                    require.resolve('style-loader'),
+                    require.resolve('css-loader')
                 ]
             },
             {
                 test: /\.less$/,
-                use: [ 
-                    require.resolve('style-loader'), 
+                use: [
+                    require.resolve('style-loader'),
                     require.resolve('css-loader'),
-                    require.resolve('less-loader') 
+                    require.resolve('less-loader')
                 ]
             },
             {
@@ -142,29 +143,58 @@ const baseConfig = {
     },
     // 配置模块解析的具体行为（定义webpack 在打包时，如何找到并解析具体模块的路径）
     resolve: {
-        extensions: ['.js', '.vue', '.less', '.css' ],
-        alias: {
-            // '@': path.resolve(__dirname, '../../pages'),
-            // '$weidgets': path.resolve(__dirname, '../../pages/weidgets'),
-            // '$common': path.resolve(__dirname, '../../pages/common'),
-            // '$store': path.resolve(__dirname, '../../pages/store'),
-            '$elpisPages': path.resolve(__dirname, '../../pages'),
-            '$elpisWeidgets': path.resolve(__dirname, '../../pages/widget'),
-            // 小部件级别名：直接指向组件入口文件，import 时不用再写目录和文件名
-            '$elpisWeidgetHeaderContainer': path.resolve(__dirname, '../../pages/widget/header-container/header-container.vue'),
-            '$elpisWeidgetSchemaForm': path.resolve(__dirname, '../../pages/widget/schema-form/schema-form.vue'),
-            '$elpisWeidgetSchemaSearchBar': path.resolve(__dirname, '../../pages/widget/schema-search-bar/schema-search-bar.vue'),
-            '$elpisWeidgetSchemaTable': path.resolve(__dirname, '../../pages/widget/schema-table/schema-table.vue'),
-            '$elpisWeidgetSiderContainer': path.resolve(__dirname, '../../pages/widget/sider-container/sider-container.vue'),
+        extensions: ['.js', '.vue', '.less', '.css'],
+        alias: (() => {
+            const aliasMap = {};
+            const blankModulePath = path.resolve(__dirname, '../libs/blank.js')
 
-            '$elpisCommon': path.resolve(__dirname, '../../pages/common'),
-            '$elpisUtils': path.resolve(__dirname, '../../pages/common/util.js'),
-            '$elpisCurl': path.resolve(__dirname, '../../pages/common/curl.js'),
-            '$elpisStore': path.resolve(__dirname, '../../pages/store'),
-        
-            'vue': require.resolve('vue'),
-            '$elpisBoot': path.resolve(__dirname, '../../pages/boot.js'),
-        }
+            // dashboard 路由拓展配置
+            const businessDashboardRouterConfig
+                = path.resolve(process.cwd(), './app/pages/dashboard/router.js');
+            aliasMap['$businessDashboardRouterConfig'] = fs.existsSync(businessDashboardRouterConfig) ? businessDashboardRouterConfig : blankModulePath;
+
+            // schema-view component 拓展配置
+            const businessComponentConfig
+                = path.resolve(process.cwd(), './app/pages/dashboard/complex-view/schema-view/components/component-config.js');
+            aliasMap['$businessComponentConfig'] = fs.existsSync(businessComponentConfig) ? businessComponentConfig : blankModulePath;
+
+            // schema-form 拓展配置
+            const businessFormItemConfig
+                = path.resolve(process.cwd(), './app/pages/widgets/schema-form/form-item-config.js');
+            aliasMap['$businessFormItemConfig'] = fs.existsSync(businessFormItemConfig) ? businessFormItemConfig : blankModulePath;
+
+            // schema-search-bar 拓展配置
+            const businessSearchItemConfig
+                = path.resolve(process.cwd(), './app/pages/widgets/schema-search-bar/search-item-config.js');
+            aliasMap['$businessSearchItemConfig'] = fs.existsSync(businessSearchItemConfig) ? businessSearchItemConfig : blankModulePath;
+
+
+            return {
+                // '@': path.resolve(__dirname, '../../pages'),
+                // '$weidgets': path.resolve(__dirname, '../../pages/weidgets'),
+                // '$common': path.resolve(__dirname, '../../pages/common'),
+                // '$store': path.resolve(__dirname, '../../pages/store'),
+                '$elpisPages': path.resolve(__dirname, '../../pages'),
+                '$elpisWeidgets': path.resolve(__dirname, '../../pages/widget'),
+                // 小部件级别名：直接指向组件入口文件，import 时不用再写目录和文件名
+                '$elpisWeidgetHeaderContainer': path.resolve(__dirname, '../../pages/widget/header-container/header-container.vue'),
+                '$elpisWeidgetSchemaForm': path.resolve(__dirname, '../../pages/widget/schema-form/schema-form.vue'),
+                '$elpisWeidgetSchemaSearchBar': path.resolve(__dirname, '../../pages/widget/schema-search-bar/schema-search-bar.vue'),
+                '$elpisWeidgetSchemaTable': path.resolve(__dirname, '../../pages/widget/schema-table/schema-table.vue'),
+                '$elpisWeidgetSiderContainer': path.resolve(__dirname, '../../pages/widget/sider-container/sider-container.vue'),
+
+                '$elpisCommon': path.resolve(__dirname, '../../pages/common'),
+                '$elpisUtils': path.resolve(__dirname, '../../pages/common/util.js'),
+                '$elpisCurl': path.resolve(__dirname, '../../pages/common/curl.js'),
+                '$elpisStore': path.resolve(__dirname, '../../pages/store'),
+
+                'vue': require.resolve('vue'),
+                '$elpisBoot': path.resolve(__dirname, '../../pages/boot.js'),
+
+                '$businessDashboardRouterConfig': path.resolve(process.cwd(), './app/pages/dashboard/router.js'),
+                ...aliasMap,
+            }
+        })()
     },
     // 配置插件
     plugins: [
