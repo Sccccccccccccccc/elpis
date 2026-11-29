@@ -13,7 +13,7 @@ const pageEntries = {};
 const htmlWebpackPluginList = [];
 
 // 获取所有入口文件（entry.xxx.js）
-const entryFileList = path.resolve(process.cwd(), "./app/pages/**/entry.*.js");
+const entryFileList = path.resolve(__dirname, "../../pages/**/entry.*.js");
 glob.sync(entryFileList).forEach((entryFile) => {
 
     const entryName = path.basename(entryFile, '.js');
@@ -23,8 +23,11 @@ glob.sync(entryFileList).forEach((entryFile) => {
     htmlWebpackPluginList.push(
         // html-webpack-plugin 辅助注入打包后的bundle文件到tpl文件中
         new HtmlWebpackPlugin({
+            // 产物（最终模板）输出路径
             filename: path.resolve(process.cwd(), './app/public/dist/', `${entryName}.tpl`),
-            template: path.resolve(process.cwd(), './app/view/entry.tpl'),
+            // 指定要使用的模板文件
+            template: path.resolve(__dirname, '../../view/entry.tpl'),
+            // 指定要注入的bundle文件
             chunks: [entryName],
         })
     )
@@ -40,23 +43,20 @@ module.exports = {
             {
                 test: /\.vue$/,
                 use: {
-                    loader: 'vue-loader'
+                    loader: require.resolve('vue-loader')
                 }
             },
             {
                 test: /\.js$/,
                 include: [
                     // 只对业务代码进行babel编译, 加快打包速度
-                    path.resolve(process.cwd(), './app/pages')
+                    path.resolve(__dirname, '../../pages')
                 ],
                 // package.json 里声明了 "type": "commonjs"，webpack 会把 .js 当成 CommonJS 解析，
                 // 这里强制用 auto 模式，才能正常解析 entry 里的 import/export
                 type: 'javascript/auto',
                 use: {
-                    loader: 'babel-loader',
-                    options: {
-                        presets: ['@babel/preset-env']
-                    }
+                    loader: require.resolve('babel-loader'),
                 }
             },
             {
@@ -64,7 +64,7 @@ module.exports = {
                 // 原来的 /\.{png,jpg,jpeg,gif}$/ 里 {…} 不是「或」，一个图片后缀都匹配不到
                 test: /\.(png|jpe?g|gif)$/i,
                 use: {
-                    loader: 'url-loader',
+                    loader: require.resolve('url-loader'),
                     options:{
                         limit: 300,
                         esModule: false,
@@ -73,11 +73,18 @@ module.exports = {
             },
             {
                 test: /\.css$/,
-                use: [ 'style-loader', 'css-loader' ]
+                use: [ 
+                    require.resolve('style-loader'), 
+                    require.resolve('css-loader') 
+                ]
             },
             {
                 test: /\.less$/,
-                use: [ 'style-loader', 'css-loader', 'less-loader' ]
+                use: [ 
+                    require.resolve('style-loader'), 
+                    require.resolve('css-loader'),
+                    require.resolve('less-loader') 
+                ]
             },
             {
                 test: /\.(eot|woff|woff2|ttf|svg|otf)$/,
@@ -88,19 +95,19 @@ module.exports = {
     // 产物输出路径
     // 开发与生产环境不一致，需要在各自环境中自行配置
     output: {
-        filename: 'js/[name]_[chunkhash:8].bundle.js',
-        path: path.join(process.cwd(), './app/public/dist/prod'),
-        publicPath: '/dist/prod',
-        crossOriginLoading: 'anonymous',
+        // filename: 'js/[name]_[chunkhash:8].bundle.js',
+        // path: path.join(process.cwd(), './app/public/dist/prod'),
+        // publicPath: '/dist/prod',
+        // crossOriginLoading: 'anonymous',
     },
     // 配置模块解析的具体行为（定义webpack 在打包时，如何找到并解析具体模块的路径）
     resolve: {
         extensions: ['.js', '.vue', '.less', '.css' ],
         alias: {
-            '@': path.resolve(process.cwd(), './app/pages'),
-            '$weidgets': path.resolve(process.cwd(), './app/pages/weidgets'),
-            '$common': path.resolve(process.cwd(), './app/pages/common'),
-            '$store': path.resolve(process.cwd(), './app/pages/store'),
+            '@': path.resolve(__dirname, '../../pages'),
+            '$weidgets': path.resolve(__dirname, '../../pages/weidgets'),
+            '$common': path.resolve(__dirname, '../../pages/common'),
+            '$store': path.resolve(__dirname, '../../pages/store'),
         }
     },
     // 配置插件

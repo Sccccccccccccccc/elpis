@@ -21,7 +21,7 @@ Object.keys(baseConfig.entry).forEach( v => {
             baseConfig.entry[v],
             // hmr 更新入口，官方指定的hmr路径
             // 注意：HMR_PATH 本身以 / 开头，这里不能再拼 '/'，否则会得到 //__webpack_hmr
-            `webpack-hot-middleware/client?path=http://${DEV_SERVER_CONFIG.HOST}:${DEV_SERVER_CONFIG.PORT}${DEV_SERVER_CONFIG.HMR_PATH}&timeout=${DEV_SERVER_CONFIG.TIMEOUT}&reload=true`
+            `${require.resolve('webpack-hot-middleware/client')}?path=http://${DEV_SERVER_CONFIG.HOST}:${DEV_SERVER_CONFIG.PORT}${DEV_SERVER_CONFIG.HMR_PATH}&timeout=${DEV_SERVER_CONFIG.TIMEOUT}&reload=true`
         
         ]
    

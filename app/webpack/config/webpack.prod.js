@@ -35,13 +35,13 @@ const webpackConfig = merge.smart(baseWithoutOverriddenRules, {
                 test: /\.js$/,
                 include: [
                     // 只对业务代码进行babel编译, 加快打包速度
-                    path.resolve(process.cwd(), './app/pages')
+                    path.resolve(__dirname, '../../pages')
                 ],
                 type: 'javascript/auto',
                 use: {
-                    loader: 'babel-loader',
+                    loader: require.resolve('babel-loader'),
                     options: {
-                        presets: ['@babel/preset-env']
+                        presets: [ require.resolve('@babel/preset-env') ]
                     }
                 }
             },
@@ -49,15 +49,15 @@ const webpackConfig = merge.smart(baseWithoutOverriddenRules, {
                 test: /\.css$/,
                 use: [
                     MiniCssExtractPlugin.loader,
-                    'css-loader'
+                    require.resolve('css-loader'),
                 ]
             },
             {
                 test: /\.less$/,
                 use: [
                     MiniCssExtractPlugin.loader,
-                    'css-loader',
-                    'less-loader'
+                    require.resolve('css-loader'),
+                    require.resolve('less-loader'),
                 ]
             },
         ]
