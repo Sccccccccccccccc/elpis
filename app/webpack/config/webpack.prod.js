@@ -34,14 +34,16 @@ const webpackConfig = merge.smart(baseWithoutOverriddenRules, {
             {
                 test: /\.js$/,
                 include: [
-                    // 只对业务代码进行babel编译, 加快打包速度
-                    path.resolve(__dirname, '../../pages')
+                    // 处理 elpis 目录
+                    path.resolve(__dirname, '../../pages'),
+                    // 处理 业务 目录
+                    path.resolve(process.cwd(), './app/pages')
                 ],
                 type: 'javascript/auto',
                 use: {
                     loader: require.resolve('babel-loader'),
                     options: {
-                        presets: [ require.resolve('@babel/preset-env') ]
+                        presets: [require.resolve('@babel/preset-env')]
                     }
                 }
             },

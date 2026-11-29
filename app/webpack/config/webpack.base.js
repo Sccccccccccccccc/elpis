@@ -5,20 +5,42 @@
 const glob = require("glob");
 const path = require("path");
 const webpack = require("webpack");
+const merge = require('webpack-merge');
 const { VueLoaderPlugin } = require("vue-loader");
 const HtmlWebpackPlugin = require("html-webpack-plugin");
 
-// 动态构造 pageEntries
-const pageEntries = {};
-const htmlWebpackPluginList = [];
+// 框架自身页面目录
+const elpisPagesDir = path.resolve(__dirname, "../../pages");
+// 业务项目页面目录（以启动构建时的 cwd 为准）
+const businessPagesDir = path.resolve(process.cwd(), "app/pages");
 
-// 获取所有入口文件（entry.xxx.js）
-const entryFileList = path.resolve(__dirname, "../../pages/**/entry.*.js");
-glob.sync(entryFileList).forEach((entryFile) => {
+// 动态构造 elpisPageEntries
+const elpisPageEntries = {};
+const elpisHtmlWebpackPluginList = [];
+// 获取 elpis/app/pages 目录下，所有入口文件（entry.xxx.js）
+const elpisEntryFileList = path.resolve(__dirname, "../../pages/**/entry.*.js");
+glob.sync(elpisEntryFileList).forEach((entryFile) => {
+    handleFile(entryFile, elpisPageEntries, elpisHtmlWebpackPluginList)
+})
 
-    const entryName = path.basename(entryFile, '.js');
+// 动态构造 businessPageEntries, businessHtmlWebpackPluginList
+const businessPageEntries = {};
+const businessHtmlWebpackPluginList = [];
+// 获取 业务项目/app/pages 目录下，所有入口文件（entry.xxx.js）
+// 在框架仓库内自测时 cwd 正好就是框架目录，二者相同，跳过即可，
+// 否则同一页面会注册两个 HtmlWebpackPlugin，产出重复 tpl
+if (businessPagesDir !== elpisPagesDir) {
+    const businessEntryFileList = path.resolve(businessPagesDir, "**/entry.*.js");
+    glob.sync(businessEntryFileList).forEach((entryFile) => {
+        handleFile(entryFile, businessPageEntries, businessHtmlWebpackPluginList)
+    })
+}
+
+// 构造相关 webpack 处理的数据结构
+function handleFile(file, entries = {}, htmlWebpackPluginList = []) {
+    const entryName = path.basename(file, '.js');
     // 构造 entry
-    pageEntries[entryName] = entryFile;
+    entries[entryName] = file;
     // 构造最终渲染的页面文件
     htmlWebpackPluginList.push(
         // html-webpack-plugin 辅助注入打包后的bundle文件到tpl文件中
@@ -31,12 +53,27 @@ glob.sync(entryFileList).forEach((entryFile) => {
             chunks: [entryName],
         })
     )
+}
 
-})
+// 加载业务方的 webpack 配置（约定位置：<项目根目录>/app/webpack.config.js）
+let businessWebpackConfig = {};
+const businessWebpackConfigPath = path.resolve(process.cwd(), 'app', 'webpack.config.js');
+try {
+    businessWebpackConfig = require(businessWebpackConfigPath);
+} catch (e) {
+    // 只有"文件本身不存在"才允许静默跳过；配置里有语法/依赖错误要暴露出来
+    if (e.code === 'MODULE_NOT_FOUND' && String(e.message).includes(businessWebpackConfigPath)) {
+        console.log('[elpis] 未找到业务方 webpack 配置（可选）:', businessWebpackConfigPath);
+    } else {
+        console.error('[elpis] 业务方 webpack 配置加载失败:', e);
+        throw e;
+    }
+}
 
-module.exports = {
+// 框架基础配置
+const baseConfig = {
     // 入口配置：pageEntries 是 { 'entry.page1': '路径', 'entry.page2': '路径' }
-    entry: pageEntries,
+    entry: Object.assign({}, elpisPageEntries, businessPageEntries),
     // 模块解析配置（决定了要加载解释哪些模块，以及用什么方式去解释 ）
     module: {
         rules: [
@@ -50,7 +87,10 @@ module.exports = {
                 test: /\.js$/,
                 include: [
                     // 只对业务代码进行babel编译, 加快打包速度
-                    path.resolve(__dirname, '../../pages')
+                    // 处理 elpis 目录
+                    path.resolve(__dirname, '../../pages'),
+                    // 处理 业务 目录
+                    path.resolve(process.cwd(), './app/pages')
                 ],
                 // package.json 里声明了 "type": "commonjs"，webpack 会把 .js 当成 CommonJS 解析，
                 // 这里强制用 auto 模式，才能正常解析 entry 里的 import/export
@@ -104,10 +144,26 @@ module.exports = {
     resolve: {
         extensions: ['.js', '.vue', '.less', '.css' ],
         alias: {
-            '@': path.resolve(__dirname, '../../pages'),
-            '$weidgets': path.resolve(__dirname, '../../pages/weidgets'),
-            '$common': path.resolve(__dirname, '../../pages/common'),
-            '$store': path.resolve(__dirname, '../../pages/store'),
+            // '@': path.resolve(__dirname, '../../pages'),
+            // '$weidgets': path.resolve(__dirname, '../../pages/weidgets'),
+            // '$common': path.resolve(__dirname, '../../pages/common'),
+            // '$store': path.resolve(__dirname, '../../pages/store'),
+            '$elpisPages': path.resolve(__dirname, '../../pages'),
+            '$elpisWeidgets': path.resolve(__dirname, '../../pages/widget'),
+            // 小部件级别名：直接指向组件入口文件，import 时不用再写目录和文件名
+            '$elpisWeidgetHeaderContainer': path.resolve(__dirname, '../../pages/widget/header-container/header-container.vue'),
+            '$elpisWeidgetSchemaForm': path.resolve(__dirname, '../../pages/widget/schema-form/schema-form.vue'),
+            '$elpisWeidgetSchemaSearchBar': path.resolve(__dirname, '../../pages/widget/schema-search-bar/schema-search-bar.vue'),
+            '$elpisWeidgetSchemaTable': path.resolve(__dirname, '../../pages/widget/schema-table/schema-table.vue'),
+            '$elpisWeidgetSiderContainer': path.resolve(__dirname, '../../pages/widget/sider-container/sider-container.vue'),
+
+            '$elpisCommon': path.resolve(__dirname, '../../pages/common'),
+            '$elpisUtils': path.resolve(__dirname, '../../pages/common/util.js'),
+            '$elpisCurl': path.resolve(__dirname, '../../pages/common/curl.js'),
+            '$elpisStore': path.resolve(__dirname, '../../pages/store'),
+        
+            'vue': require.resolve('vue'),
+            '$elpisBoot': path.resolve(__dirname, '../../pages/boot.js'),
         }
     },
     // 配置插件
@@ -127,7 +183,8 @@ module.exports = {
             __VUE_PROD_HYDRATION_MISMATCH_DETAILS__: false, // 禁用生产环境显示水合信息
         }),
         // 构造最终渲染的页面模板
-        ...htmlWebpackPluginList,
+        ...elpisHtmlWebpackPluginList,
+        ...businessHtmlWebpackPluginList,
     ],
 
     // 配置优化(代码分割，模块合并，tree-shaking, 压缩等优化策略)
@@ -167,4 +224,7 @@ module.exports = {
         // 将 webpack 运行时生产的代码打包到 runtime.js 中
         runtimeChunk: true,
     },
-}
+};
+
+// 业务方配置最后合并，可覆盖/扩展框架默认配置（alias、plugins 等）
+module.exports = merge.smart(baseConfig, businessWebpackConfig);

@@ -12,7 +12,7 @@
 
 <script setup>
 import { inject } from 'vue';
-import schemaSearchBar from '@/widget/schema-search-bar/schema-search-bar.vue';
+import schemaSearchBar from '$elpisWeidgetSchemaSearchBar';
 const { searchSchema } = inject('schemaViewData');
 
 const emit = defineEmits(['search']);

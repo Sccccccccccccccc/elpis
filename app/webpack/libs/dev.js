@@ -8,6 +8,9 @@ module.exports = () => {
   // 从 webpack.dev.js 中获取 webpack 配置 和 devServer 配置
   const { webpackConfig, DEV_SERVER_CONFIG } = require('../config/webpack.dev.js');
 
+  // 打印最终合并后的别名，便于确认业务方 alias 是否生效
+  console.log('[elpis] resolve.alias:', webpackConfig.resolve.alias);
+
   const app = express();
   const compiler = webpack(webpackConfig);
 
@@ -47,5 +50,11 @@ module.exports = () => {
   })
 
   // 静态文件目录
+}
+
+// 作为入口文件直接执行（npm run build:dev）时启动开发服务；
+// 被其他模块 require 时只导出工厂函数，避免重复启动
+if (require.main === module) {
+  module.exports();
 }
 

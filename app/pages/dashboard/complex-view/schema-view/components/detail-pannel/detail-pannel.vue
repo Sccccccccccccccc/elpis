@@ -35,7 +35,7 @@
 
 <script setup>
 import { computed, inject, ref } from 'vue'
-import curl from '@/common/curl';
+import curl from '$elpisCommon/curl';
 
 const {
     api,

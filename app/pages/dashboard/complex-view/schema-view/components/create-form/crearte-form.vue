@@ -30,8 +30,8 @@
 
 <script setup>
 import { ref, inject } from 'vue'
-import SchemaForm from '@/widget/schema-form/schema-form.vue'
-import curl from '@/common/curl';
+import SchemaForm from '$elpisWeidgetSchemaForm'
+import curl from '$elpisCommon/curl';
 import { ElNotification } from 'element-plus';
 import { method } from 'lodash';
 const {

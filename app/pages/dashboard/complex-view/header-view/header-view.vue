@@ -56,11 +56,11 @@
 <script setup>
 import { ref, watch, onMounted } from 'vue';
 import { useRoute } from 'vue-router';
-import HeaderContainer from '@/widget/header-container/assets/header-container.vue';
+import HeaderContainer from '$elpisWeidgetHeaderContainer';
 import SubMenu from './complex-view/sub-menu/sub-menu.vue';
 import { ArrowDown } from '@element-plus/icons-vue';
-import { useMenuStore } from '@/store/menu.js';
-import { useProjectStore } from '@/store/project.js';
+import { useMenuStore } from '$elpisStore/menu.js';
+import { useProjectStore } from '$elpisStore/project.js';
 const menuStore = useMenuStore();
 const projectStore = useProjectStore();
 

@@ -6,7 +6,7 @@
 
                 <!-- 左上角title -->
                 <el-row class="title-panel" type="flex" align="middle">
-                    <img class="logo" src="../../../../public/static/icon.png" alt="">
+                    <img class="logo" src="../../../public/static/icon.png" alt="">
                     <el-row class="title-panel__text"> {{ title }} </el-row>
                 </el-row>
 
@@ -17,7 +17,7 @@
                 <el-row class="setting-panel" type="flex" align="middle" justify="end">
                     <!-- 插槽: 设置区域 -->
                     <slot name="setting-content"></slot>
-                    <img class="avatar" src="../../../../public/static/icon.png" alt="">
+                    <img class="avatar" src="../../../public/static/icon.png" alt="">
                     <el-dropdown @commadn="handleUserCommand">
                         <span class="el-dropdown-link">
                             {{ username }}<i class="el-icon-arrow-down el-icon--right"></i>

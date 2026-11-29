@@ -17,7 +17,7 @@
 <script setup>
 import { computed, defineAsyncComponent } from 'vue';
 import { useRoute } from 'vue-router';
-import { useMenuStore } from '@/store/menu.js';
+import { useMenuStore } from '$elpisStore/menu.js';
 
 const route = useRoute();
 const menuStore = useMenuStore();

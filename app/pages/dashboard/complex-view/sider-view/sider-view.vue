@@ -30,9 +30,9 @@
 <script setup>
 import { onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import SiderContainer from '@/widget/sider-container/sider-container.vue';
+import SiderContainer from '$elpisWeidgetSiderContainer';
 import SubMenu from './complex-view/sub-menu/sub-menu.vue';
-import { useMenuStore } from '@/store/menu';
+import { useMenuStore } from '$elpisStore/menu';
 
 const route = useRoute();
 const router = useRouter();

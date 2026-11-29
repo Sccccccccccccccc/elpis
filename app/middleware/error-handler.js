@@ -31,6 +31,9 @@ module.exports = (app) => {
                  */
 
                 ctx.redirect(`${app.options?.homePage}`);
+
+                // 重定向后必须 return：否则下面的 500 body 会把 302 覆盖成一个"成功"的 200 响应
+                return;
             }
 
             const resBody = {

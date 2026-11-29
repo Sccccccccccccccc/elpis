@@ -31,8 +31,8 @@
 <script setup>
 import { ref, inject } from 'vue'
 import { ElNotification } from 'element-plus';
-import curl from '@/common/curl';
-import SchemaForm from '@/widget/schema-form/schema-form.vue';
+import curl from '$elpisCommon/curl';
+import SchemaForm from '$elpisWeidgetSchemaForm';
 
 const {
     api,
