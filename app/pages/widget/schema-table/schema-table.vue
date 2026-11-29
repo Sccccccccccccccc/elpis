@@ -60,7 +60,7 @@ import curl from '$elpisCommon/curl';
 
 const props = defineProps({
     /**
-     * schema 表格配置, 结构参考 doc/dashboard.js
+     * schema 表格配置, 结构参考 README 的「Dashboard 配置」章节
      * schema: {
                 type: 'object',
                 properties: {

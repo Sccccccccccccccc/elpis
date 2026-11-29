@@ -38,7 +38,7 @@ provide('ajv', ajv)
 
 const props = defineProps({
     /**
-     * schema 配置参考 doc 里的 dashboard-model:
+     * schema 配置参考 README 的「Dashboard 配置」章节：
      * {
             // 板块数据结构
             type: 'object',

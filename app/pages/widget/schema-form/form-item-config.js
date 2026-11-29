@@ -3,6 +3,9 @@ import inputNumber from "./complex-view/input-number/input-number.vue"
 import select from "./complex-view/select/select.vue"
 import addressCascader from "./complex-view/address-cascader/address-cascader.vue"
 
+// 业务拓展 formItem 配置
+import BusinessFormItemConfig from '$businessFormItemConfig'
+
 const FormItemConfig = {
     input: {
         component: input,
@@ -19,4 +22,7 @@ const FormItemConfig = {
     }
 }
 
-export default FormItemConfig
+export default {
+    ...FormItemConfig,
+    ...BusinessFormItemConfig
+};

@@ -42,7 +42,7 @@ import SearchItemConfig from './search-item-config';
 
 const props = defineProps({
     /**
-     * schema 配置，结构参考 doc
+     * schema 配置，结构参考 README 的「Dashboard 配置」章节
      * {
             api: '/api/user', // 数据源API 遵循RESTFUL规范
             schema: {

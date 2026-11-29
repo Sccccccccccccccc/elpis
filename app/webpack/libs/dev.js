@@ -9,7 +9,7 @@ module.exports = () => {
   const { webpackConfig, DEV_SERVER_CONFIG } = require('../config/webpack.dev.js');
 
   // 打印最终合并后的别名，便于确认业务方 alias 是否生效
-  console.log('[elpis] resolve.alias:', webpackConfig.resolve.alias);
+  // console.log('[elpis] resolve.alias:', webpackConfig.resolve.alias);
 
   const app = express();
   const compiler = webpack(webpackConfig);
