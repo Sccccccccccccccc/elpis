@@ -1,5 +1,5 @@
-// 引入elpis-core
-const ElpisCore = require('./elpis-core');
+// 引入 Nest 启动入口（编译产物）
+const { bootstrap } = require('./dist/main');
 // 引入前端工程化构建方法
 const FEBUildDev = require('./app/vite/dev.js')
 const FEBuildProd = require('./app/vite/prod.js')
@@ -30,11 +30,10 @@ module.exports = {
 
     /**
      * 启动 elpis 框架
-     * @param {*} options 透传到 elpis-core 的参数
-     * @returns 
+     * @param {*} options 透传到 Nest bootstrap 的参数
+     * @returns
      */
     serverStart( options = {} ){
-        const app = ElpisCore.start(options);
-        return app;
+        return bootstrap(options);
     }
 }

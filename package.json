@@ -9,11 +9,25 @@
   "author": "Scccccccc",
   "type": "commonjs",
   "main": "index.js",
+  "files": [
+    "dist",
+    "index.js",
+    "app",
+    "config",
+    "elpis-core",
+    "model"
+  ],
   "scripts": {
+    "build": "nest build",
+    "build:watch": "nest build --watch",
+    "prepublishOnly": "npm run build",
     "test": "set \"NODE_ENV=local\" && mocha \"test/**/*.js\" --exit",
     "lint": "eslint --quiet --ext js,vue ."
   },
   "dependencies": {
+    "@nestjs/common": "^12",
+    "@nestjs/core": "^12",
+    "@nestjs/platform-express": "^12",
     "@prisma/adapter-pg": "^7.10.0",
     "@prisma/client": "^7.10.0",
     "@vitejs/plugin-vue": "^6.0.11",
@@ -44,6 +58,8 @@
     "pg": "^8.23.0",
     "pinia": "^2.1.6",
     "prisma": "^7.10.0",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.2",
     "superagent": "^8.1.2",
     "vite": "^6.4.6",
     "vue": "^3.3.4",
@@ -52,6 +68,10 @@
     "vuex": "^4.1.0"
   },
   "devDependencies": {
+    "@nestjs/cli": "^12",
+    "@nestjs/schematics": "^12",
+    "@types/node": "^24",
+    "@types/pg": "^8",
     "assert": "^2.0.0",
     "babel-eslint": "^10.0.2",
     "eslint": "^7.32.0",
@@ -60,6 +80,7 @@
     "ghooks": "~1.0.3",
     "mocha": "^6.1.4",
     "supertest": "^4.0.2",
+    "typescript": "^6",
     "validate-commit-msg": "~2.14.0"
   },
   "config": {
