@@ -3,6 +3,7 @@
  * @param {object} options 请求参数
  * 
  */
+import axios from 'axios';
 import { ElMessage } from 'element-plus';
 
 const curl = ({
@@ -17,7 +18,7 @@ const curl = ({
 }) => {
 
     // 页面模板里通过 CDN 引入了 js-md5，暴露为全局 window.md5
-    // 这里不能 require('md5')：那个包依赖 Node 的 crypto，webpack 5 浏览器端没有 polyfill
+    // 这里不能使用 CommonJS 的 md5 包：那个包依赖 Node 的 crypto，浏览器构建没有 polyfill
     const md5 = typeof window !== 'undefined' ? window.md5 : null;
 
     if (typeof md5 !== 'function') {

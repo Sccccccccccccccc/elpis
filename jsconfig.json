@@ -1,7 +1,7 @@
 {
-  // 让 VS Code 的 JS/TS 语言服务识别 webpack 的 resolve.alias，
+  // 让 VS Code 的 JS/TS 语言服务识别 Vite 的 resolve.alias，
   // 从而支持 Ctrl+Click 跳转、自动补全和 "找不到模块" 的提示。
-  // 对应配置见 app/webpack/config/webpack.base.js 的 resolve.alias
+  // 对应配置见 app/vite/config/vite.base.js 的 resolve.alias
   "compilerOptions": {
     "baseUrl": ".",
     "paths": {

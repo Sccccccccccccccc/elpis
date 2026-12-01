@@ -1,8 +1,8 @@
 // 引入elpis-core
 const ElpisCore = require('./elpis-core');
 // 引入前端工程化构建方法
-const FEBUildDev = require('./app/webpack/libs/dev.js')
-const FEBuildProd = require('./app/webpack/libs/prod.js')
+const FEBUildDev = require('./app/vite/dev.js')
+const FEBuildProd = require('./app/vite/prod.js')
 
 module.exports = {
 

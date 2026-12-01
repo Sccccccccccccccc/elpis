@@ -4,7 +4,7 @@
 
 项目采用「框架 + 业务项目」的分离设计：
 
-- 本仓库是框架包 `@scccccccc/elpis`，负责约定式服务端加载、webpack 工程化、Dashboard 渲染内核；
+- 本仓库是框架包 `@scccccccc/elpis`，负责约定式服务端加载、Vite 工程化、Dashboard 渲染内核；
 - 业务项目（配套示例为 `elpis-demo`）只关心自己的 `controller` / `service` / `router` / `model` / `pages`。
 
 > 这是一个学习实践项目，适合用来理解 BFF 分层、配置驱动页面和中后台搭建，尚未用于生产环境。
@@ -20,6 +20,7 @@
 - [前端开发](#前端开发)
 - [Dashboard 配置](#dashboard-配置)
 - [业务扩展](#业务扩展)
+- [Part1 收尾](#part1-收尾)
 - [开发规范](#开发规范)
 - [注意事项](#注意事项)
 
@@ -28,7 +29,7 @@
 - **约定式加载**：controller、service、router、router-schema、middleware、extend、config 按目录自动注册，文件名即模块名。
 - **Koa BFF 分层**：接入层（路由 / 签名 / 参数校验）→ 业务层（controller / config / extend）→ 输出层（service）。
 - **前后端一体**：Koa 负责服务端模板渲染和首屏变量注入，Vue 3 接管页面交互。
-- **webpack 5 工程化**：多入口、HMR、Babel、Vue SFC、Less、代码分割、生产压缩。
+- **Vite 工程化**：多入口、HMR、Vue SFC、Less、代码分割、生产压缩。
 - **Dashboard 配置驱动**：用 JSON Schema + UI Option 描述表格、搜索、表单、详情，少量代码搭出 CRUD 中后台。
 - **模型 / 项目继承**：`model` 提供基础配置，`project` 按 key 深度覆盖，支持多项目复用同一套页面。
 - **业务扩展钩子**：业务方可覆盖 Dashboard 路由、动态组件、表单控件、搜索控件。
@@ -41,7 +42,7 @@
 | 服务端 | Node.js、Koa 2、koa-router、koa-nunjucks-2、koa-bodyparser、koa-static |
 | 校验 / 工具 | Ajv（draft-07）、md5、lodash、log4js |
 | 前端 | Vue 3、Vue Router 4（history 模式）、Pinia、Element Plus |
-| 构建 | webpack 5、Babel、vue-loader、Less、webpack-dev-middleware、webpack-hot-middleware |
+| 构建 | Vite 6、@vitejs/plugin-vue、Less |
 | 测试 | Mocha + supertest + assert |
 
 ## 目录结构
@@ -65,8 +66,8 @@ elpis/
 │  ├─ view/entry.tpl           # 页面模板（Nunjucks）
 │  ├─ public/                  # 静态资源与构建产物
 │  │  ├─ static/               # 不参与打包的静态文件
-│  │  └─ dist/                 # webpack 产物、入口 tpl
-│  └─ webpack/                 # webpack 配置与 dev/prod 构建入口
+│  │  └─ dist/                 # Vite 产物、入口 tpl
+│  └─ vite/                    # Vite 配置、dev/prod 入口、tpl 插件
 ├─ config/                     # 多环境配置（default / local / beta / prod）
 ├─ elpis-core/                 # 框架内核：loader 与启动流程
 ├─ model/                      # 模型 / 项目加载器（业务配置放在业务项目）
@@ -78,7 +79,7 @@ elpis/
 
 ### 环境要求
 
-- Node.js >= 18；
+- Node.js >= 20.19；
 - npm；
 - 示例脚本使用 Windows 的 `set "NODE_ENV=..."` 写法，macOS / Linux 请改成 `NODE_ENV=...`。
 
@@ -93,6 +94,8 @@ npm link
 # 业务项目
 npm link @scccccccc/elpis
 ```
+
+link 后可以用 `npm ls @scccccccc/elpis` 确认指向本地框架仓库。Vite 的 root 仍是业务项目 cwd；框架自己的页面通过 `/@fs/` 访问，`server.fs.allow` 已同时放行业务 cwd 和 elpis 包根。
 
 也可以在业务项目的 `package.json` 中直接声明：
 
@@ -160,10 +163,10 @@ frontendBuild(process.env.NODE_ENV);
 
 ### 本地启动
 
-以下命令均在业务项目根目录执行。开发时需要同时启动「前端 webpack dev server」和「Koa 服务」：
+以下命令均在业务项目根目录执行。Vite 开发是双进程：终端 1 负责 Vite dev server，终端 2 负责 Koa 页面服务：
 
 ```bash
-# 终端 1：构建前端，带 HMR
+# 终端 1：Vite dev server + HMR，同时生成 dev tpl
 npm run build:dev
 
 # 终端 2：启动 Koa 服务
@@ -173,7 +176,13 @@ npm run dev
 默认地址：
 
 - Koa 服务：`http://localhost:3343`
-- webpack dev server：`http://127.0.0.1:9002`
+- Vite dev server：`http://127.0.0.1:9002`
+
+Part1 验收使用 `8080` 读取页面时，在终端 2 设置端口：
+
+```powershell
+set "PORT=8080" && npm run dev
+```
 
 页面访问规则：
 
@@ -199,10 +208,10 @@ http://localhost:3343/view/dashboard?project_key=pdd
 
 | env | 行为 | 产物 |
 | --- | --- | --- |
-| `local` | 启动 webpack dev server，开启 HMR | `app/public/dist/dev`，入口 tpl 写入 `app/public/dist` |
-| `production` | 生产构建，压缩 JS / 提取 CSS | `app/public/dist/prod`，入口 tpl 写入 `app/public/dist` |
+| `local` | 启动 Vite dev server，开启 HMR，dev 产物走内存 | 无落盘 bundle；入口 tpl 写入 `app/public/dist` |
+| `production` | Vite 生产构建，JS / CSS 分目录并压缩 | `app/public/dist/prod`，入口 tpl 写入 `app/public/dist` |
 
-> 框架仓库的定位是可被业务项目引用的包，通常不在本仓库内直接启动服务；Koa 服务由业务项目的 `serverStart()` 启动。本仓库可单独执行 `npm test`、`npm run lint`，以及通过 `node ./app/webpack/libs/dev.js` 调试框架内置页面。
+> 框架仓库的定位是可被业务项目引用的包，通常不在本仓库内直接启动服务；Koa 服务由业务项目的 `serverStart()` 启动。本仓库可单独执行 `npm test`、`npm run lint`，前端联调在业务项目里执行 `npm run build:dev`。
 
 ## 整体架构
 
@@ -214,7 +223,7 @@ HTTP 请求
   ├─ /view/:page        页面请求
   │    └─ ViewController.render
   │         └─ Nunjucks 渲染 dist/entry.<page>.tpl
-  │              └─ 浏览器加载 webpack bundle
+  │              └─ 浏览器加载 Vite 产物
   │                   └─ Vue 挂载 #app
   │
   └─ /api/...           API 请求
@@ -380,12 +389,13 @@ app.env.get();
 
 ### 页面入口
 
-`app/pages/**/entry.*.js` 会被自动注册为 webpack 入口：
+`app/pages/**/entry.*.js` 会被扫描为 Vite 多入口：
 
 ```text
 app/pages/dashboard/entry.dashboard.js
-  -> entry:  entry.dashboard
-  -> bundle: app/public/dist/dev/js/entry.dashboard_<hash>.bundle.js
+  -> input:  entry.dashboard（绝对路径）
+  -> dev:    http://127.0.0.1:9002/@fs/...（linked elpis）或 /app/pages/...
+  -> prod:   app/public/dist/prod/js/entry.dashboard-<hash>.js
   -> tpl:    app/public/dist/entry.dashboard.tpl
   -> 页面:    /view/dashboard
 ```
@@ -430,29 +440,29 @@ boot(Dashboard, { routes });
 | `$elpisStore` | `app/pages/store` |
 | `$elpisBoot` | `app/pages/boot.js` |
 
-webpack 还通过 `ProvidePlugin` 注入了 `Vue`、`axios`、`_`（lodash），页面中可直接使用。
+Vite 不再提供 `ProvidePlugin`，框架也不会往运行时注入全局变量。源码中需要显式 `import` 依赖（例如 `curl.js` 里的 `axios`、组件里的 `Vue` / `lodash`）。`.eslintrc` 的 `globals` 只影响静态检查，不会在浏览器里创建全局变量。
 
-### webpack 构建
+### Vite 构建
 
-- 入口：框架 `app/pages/**/entry.*.js` + 业务 `app/pages/**/entry.*.js`；
-- 模板：`app/view/entry.tpl`，由 HtmlWebpackPlugin 注入 bundle；
-- 开发：webpack-dev-middleware + webpack-hot-middleware，tpl 落盘、bundle 走内存；
-- 生产：MiniCssExtractPlugin 抽离 CSS，Terser 压缩 JS，产物带 hash；
-- 代码分割：`vendor`（node_modules）、`common`（公共模块）、`runtime`（webpack 运行时）。
+- 入口：框架 `app/pages/**/entry.*.js` + 业务 `app/pages/**/entry.*.js`，merge 后作为 `build.rollupOptions.input`；
+- 配置：`app/vite/config/vite.base.js`，插件为 `vue()` + `elpisTplPlugin()`；
+- 模板：`app/view/entry.tpl`，由 `elpis-tpl-plugin` 生成入口 tpl；
+- 开发：`vite.createServer()` 跑在 `9002`，HMR 默认开启；linked elpis 的页面通过 `/@fs/` 提供，`server.fs.allow` 放行业务 cwd 和 elpis 包根；
+- 生产：`vite.build()` 输出到 `app/public/dist/prod`，JS / CSS 分目录，`vendor` / `common` 手动分包，`esbuild.drop` 去掉 `console` / `debugger`；
+- CJS 兼容：框架内仍有少量 CommonJS 模块（如默认 `router.js`、`libs/blank.js`），生产构建由 `commonjsOptions` 转换；业务扩展点推荐统一写成 ESM `export default`。
 
-业务方可以在 `<项目根目录>/app/webpack.config.js` 中扩展配置，最终会与框架配置合并：
+业务方不再维护 `app/webpack.config.js`。构建器统一收在 elpis 的 `app/vite/`，业务只通过页面入口和 `$business*` 扩展点接入。
 
-```js
-const path = require('path');
+### Vite 与 webpack 1.0 差异
 
-module.exports = {
-    resolve: {
-        alias: {
-            '@demo': path.resolve(__dirname, 'pages'),
-        },
-    },
-};
-```
+| 维度 | webpack 1.0 | Vite Part1 |
+| --- | --- | --- |
+| 多入口 | 每个 entry 注册一个 `HtmlWebpackPlugin` | glob 扫描两棵树，merge 成 `rollupOptions.input` |
+| tpl | `HtmlWebpackPlugin` 注入 bundle | `elpis-tpl-plugin` 的 `configureServer` / `generateBundle` 写 tpl |
+| 开发 | Express `:9002` + dev / hot middleware | Vite `:9002` + HMR；Koa 默认 `:3343`，验收可用 `PORT=8080` |
+| 生产 | webpack loader / plugin 链 + Terser | `vite.build`，输出 `js/`、`css/`、`assets/` |
+| API | `frontendBuild(env)` | 签名不变，内部指向 `app/vite/dev.js` / `prod.js` |
+| 业务扩展 | 合并 `app/webpack.config.js` | 构建器由 elpis 统一维护，业务使用页面入口和 `$business*` 别名 |
 
 ## Dashboard 配置
 
@@ -546,7 +556,7 @@ module.exports = {
 
 ```js
 // app/pages/dashboard/router.js
-module.exports = ({ routes, siderRoutes }) => {
+export default ({ routes, siderRoutes }) => {
     routes.push({
         path: '/view/dashboard/todo',
         component: () => import('./todo-view/todo-view.vue'),
@@ -885,7 +895,7 @@ module.exports = {
 
 框架为业务方预留了以下扩展点。业务文件存在时指向业务文件，不存在时回退到空模块，不影响框架自身构建。
 
-| 扩展能力 | 业务文件 | webpack 别名 |
+| 扩展能力 | 业务文件 | Vite 别名 |
 | --- | --- | --- |
 | Dashboard 路由 | `app/pages/dashboard/router.js` | `$businessDashboardRouterConfig` |
 | Dashboard 动态组件 | `app/pages/dashboard/complex-view/schema-view/components/component-config.js` | `$businessComponentConfig` |
@@ -944,10 +954,10 @@ demoItem: {
 
 ### Dashboard 路由
 
-业务方的 `router.js` 是 CommonJS 模块，会收到当前路由表：
+业务方的 `router.js` 使用 ESM 默认导出，会收到当前路由表：
 
 ```js
-module.exports = ({ routes, siderRoutes }) => {
+export default ({ routes, siderRoutes }) => {
     // 头部菜单路由
     routes.push({
         path: '/view/dashboard/todo',
@@ -962,7 +972,26 @@ module.exports = ({ routes, siderRoutes }) => {
 };
 ```
 
-> 业务方页面是 ESM + Vue SFC，只能交给 webpack 编译。不要在 Node 侧的 webpack 配置里 `require` 这些文件，否则会报 `Cannot use import statement outside a module`。
+> 业务方页面是 ESM + Vue SFC，由 Vite 编译。不要在 Node 侧直接 `require` 这些文件；`$business*` 扩展点统一写成 ESM `export default`，生产构建由 Rollup 处理。
+
+## Part1 收尾
+
+### 完成 checklist
+
+- [x] `app/vite/` 目录与 dev / prod / config / plugin / libs 骨架
+- [x] 框架 + 业务双入口扫描，写入 `rollupOptions.input`
+- [x] Vue SFC、Less、CSS 插件与 alias / dedupe / extensions
+- [x] dev tpl：`configureServer` 写 `http://127.0.0.1:9002/...` 绝对 URL
+- [x] linked elpis 页面使用 `/@fs/`，`server.fs.allow` 放行框架根目录
+- [x] prod build：`vite.build` 输出 `js/`、`css/`、`assets/`
+- [x] prod tpl：`generateBundle` 注入 `/dist/prod/...`
+- [x] `frontendBuild(env)` 只指向 `app/vite/dev.js` / `prod.js`
+- [x] 删除 `app/webpack/` 与 webpack-only 依赖
+- [x] README 更新为 Vite 双终端、npm link、差异对照
+- [ ] M5：9002 HMR 浏览器回归
+- [ ] M7：8080 dashboard 全链路 CRUD 回归
+
+> 最后两项依赖 demo 的真实浏览器和接口回归，代码与构建侧已完成。
 
 ## 开发规范
 
@@ -1007,8 +1036,8 @@ URL query (?project_key=pdd)
 ### 其他
 
 - `.env*`、`logs/`、`dist` 已在 `.gitignore` 中忽略；
-- 框架包使用 CommonJS（`"type": "commonjs"`），业务页面和组件配置使用 ESM，由 webpack 负责编译；
-- 生产环境构建前会清理 `app/public/dist`，请勿把需要保留的文件直接放在该目录。
+- 框架包使用 CommonJS（`"type": "commonjs"`），业务页面和组件配置使用 ESM，由 Vite 编译；
+- Vite 生产构建会清空 `app/public/dist/prod`；同级的入口 tpl 由插件重新生成，不会被清空。
 
 ## License
 
