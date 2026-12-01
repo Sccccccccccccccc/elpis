@@ -53,6 +53,9 @@ module.exports = (app) => {
 
     // 覆盖并加载config配置
     app.config = Object.assign({}, defaultConfig, envConfig);
-    console.log('app.config', app.config, 'NODE_ENV', process.env.NODE_ENV);
+
+    // 只打印环境名和配置项名称（key），不打印任何配置值：
+    // 配置里可能含数据库连接串、密码、密钥，一旦落到日志就等于泄露
+    console.log(`[config] 配置加载完成 env=${app.env.get()} keys=${Object.keys(app.config).join(',')}`);
     
 }

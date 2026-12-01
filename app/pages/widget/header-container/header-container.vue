@@ -18,12 +18,12 @@
                     <!-- 插槽: 设置区域 -->
                     <slot name="setting-content"></slot>
                     <img class="avatar" src="../../../public/static/icon.png" alt="">
-                    <el-dropdown @commadn="handleUserCommand">
+                    <el-dropdown @command="handleUserCommand">
                         <span class="el-dropdown-link">
                             {{ username }}<i class="el-icon-arrow-down el-icon--right"></i>
                         </span>
                         <template #dropdown>
-                            <el-dropdown-item command="" @click="">退出登录</el-dropdown-item>
+                            <el-dropdown-item command="logout" :disabled="loggingOut">退出登录</el-dropdown-item>
                         </template>
                     </el-dropdown>
                 </el-row>
@@ -38,7 +38,8 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { onMounted, ref } from 'vue'
+import curl from '$elpisCommon/curl'
 
 defineProps({
     title: {
@@ -47,12 +48,68 @@ defineProps({
     },
 })
 
-const username = ref('admin')
+// 登录态只存在 HttpOnly Cookie 里，这里只放展示用的用户名
+const username = ref('未登录')
+const loggingOut = ref(false)
 
-const handleUserCommand = (event) => {
-    console.log('handleUserCommand', event);
-    
+/**
+ * 拉取当前登录用户
+ * 页面守卫已经保证能进到这里的都是登录用户，
+ * 接口异常时只降级显示“未登录”，不阻塞页面主体。
+ */
+async function loadCurrentUser() {
+    const res = await curl({
+        url: '/api/auth/me',
+        method: 'GET',
+        errorMessage: '获取登录信息失败',
+    })
+
+    if (!res || !res.success || !res.data || !res.data.user) {
+        username.value = '未登录'
+        return
+    }
+
+    const { name, email } = res.data.user
+    username.value = name || email || '未登录'
 }
+
+/**
+ * 退出登录
+ * 成功回登录页；失败留在当前页（curl 已弹提示），按钮在请求期间禁用
+ */
+async function logout() {
+    if (loggingOut.value) {
+        return
+    }
+
+    loggingOut.value = true
+
+    try {
+        const res = await curl({
+            url: '/api/auth/logout',
+            method: 'POST',
+            errorMessage: '退出失败，请稍后重试',
+            // 退出接口返回的 401 不需要再跳一次登录页
+            skipAuthRedirect: true,
+        })
+
+        if (res && res.success) {
+            window.location.replace('/view/login')
+        }
+    } finally {
+        loggingOut.value = false
+    }
+}
+
+const handleUserCommand = (command) => {
+    if (command === 'logout') {
+        logout()
+    }
+}
+
+onMounted(() => {
+    loadCurrentUser()
+})
 
 </script>
 
