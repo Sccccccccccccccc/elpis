@@ -40,9 +40,21 @@ function mergeDeep(target: Config, source: Config): Config {
 @Injectable()
 export class ConfigService {
   private readonly config: Config;
+  private readonly bootstrapOptions: BootstrapOptions;
 
   constructor(@Inject(BOOTSTRAP_OPTIONS) options: BootstrapOptions) {
+    this.bootstrapOptions = options;
     this.config = this.mergeConfig(options);
+  }
+
+  /**
+   * serverStart 传进来的启动参数（对照 1.0 的 app.options）
+   *
+   * View 渲染需要把启动参数原样序列化给前端，所以单独留一份；
+   * 其它配置仍统一走 get()。
+   */
+  getBootstrapOptions(): BootstrapOptions {
+    return this.bootstrapOptions;
   }
 
   get(key: string): unknown {
