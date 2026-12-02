@@ -61,7 +61,7 @@ const curl = ({
 
     // 接口签名处理 
     // TODO: signKey 从配置文件中读取
-    const signKey = 'djasiodajdalsjifpasdjoas'
+    const signKey = 'klx05hb3n1c9ujp8uhxbs2ikkiowp212'
     const st = Date.now()
 
     const dtoHeaders = {

@@ -1,3 +1,5 @@
 /node_modules
-/src
-src/
+/dist
+/app/public/dist
+**/*.ts
+**/*.d.ts
