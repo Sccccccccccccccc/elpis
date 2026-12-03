@@ -7,6 +7,7 @@ import { MODULE_METADATA } from '@nestjs/common/constants';
 import * as fs from 'fs';
 import { createRequire } from 'module';
 import * as path from 'path';
+import { AiModule } from './ai/ai.module';
 import { applyStaticAssets } from './common/middleware/static.middleware';
 import { ExtendModule } from './extend/extend.module';
 import { FallbackModule } from './common/fallback/fallback.module';
@@ -118,6 +119,7 @@ export class ElpisModule {
         ExtendModule,
         ProjectModule,
         ViewModule,
+        AiModule,
         ...loadBusinessModules(),
         FallbackModule,
       ],
