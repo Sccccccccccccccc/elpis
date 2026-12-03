@@ -88,10 +88,7 @@ const baseConfig = {
   plugins: [vue(), elpisTplPlugin()],
   css: {
     preprocessorOptions: {
-      less: {
-        // webpack 侧 less-loader 未关闭 inline JS，保持一致
-        javascriptEnabled: true,
-      },
+      less: {},
     },
   },
   resolve: {
