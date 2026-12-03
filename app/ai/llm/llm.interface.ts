@@ -1,15 +1,17 @@
 export interface LlmMessage {
-  role: string;
+  role: 'system' | 'user' | 'assistant' | 'tool';
   content: string;
 }
 
-export interface LlmRequest {
-  messages: LlmMessage[];
+export interface LlmChatOptions {
   model?: string;
+  tools?: unknown[];
+  stream?: boolean;
 }
 
 export interface LlmProvider {
-  readonly id: string;
-  chat(request: LlmRequest): Promise<string>;
-  stream(request: LlmRequest): AsyncIterable<string>;
+  chat(
+    messages: LlmMessage[],
+    options: LlmChatOptions,
+  ): Promise<string | AsyncIterable<string>>;
 }
