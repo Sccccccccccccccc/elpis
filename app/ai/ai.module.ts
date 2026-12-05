@@ -12,7 +12,6 @@ import { RuntimeModule } from './runtime/runtime.module';
 import { SkillModule } from './skill/skill.module';
 import { StoreModule } from './store/store.module';
 import { ToolModule } from './tool/tool.module';
-import { TraceService } from './trace/trace.service';
 
 @Global()
 @Module({
@@ -29,6 +28,6 @@ import { TraceService } from './trace/trace.service';
     MemoryModule,
   ],
   controllers: [AiController],
-  providers: [GuardrailService, TraceService, EvalRunnerService],
+  providers: [GuardrailService, EvalRunnerService],
 })
 export class AiModule {}

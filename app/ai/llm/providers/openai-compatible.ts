@@ -1,7 +1,10 @@
+import { randomUUID } from 'crypto';
 import type {
+  LlmAssistantMessage,
   LlmChatOptions,
   LlmMessage,
   LlmProvider,
+  LlmToolCall,
 } from '../llm.interface';
 
 export interface OpenAiCompatibleConfig {
@@ -18,10 +21,20 @@ interface ChatCompletionChunk {
   }>;
 }
 
+interface ChatCompletionToolCall {
+  id?: string;
+  type?: string;
+  function?: {
+    name?: string;
+    arguments?: unknown;
+  };
+}
+
 interface ChatCompletionResponse {
   choices?: Array<{
     message?: {
       content?: string | null;
+      tool_calls?: ChatCompletionToolCall[];
     };
   }>;
 }
@@ -51,6 +64,27 @@ export class OpenAiCompatibleProvider implements LlmProvider {
     }
 
     return this.requestChat(messages, options);
+  }
+
+  async complete(
+    messages: LlmMessage[],
+    options: LlmChatOptions,
+  ): Promise<LlmAssistantMessage> {
+    const response = await this.request(messages, options, false);
+    const data = (await response.json()) as ChatCompletionResponse;
+    const message = data.choices?.[0]?.message;
+
+    if (!message) {
+      throw new Error('LLM response does not contain a message');
+    }
+
+    const toolCalls = this.normalizeToolCalls(message.tool_calls);
+
+    return {
+      role: 'assistant',
+      content: typeof message.content === 'string' ? message.content : '',
+      ...(toolCalls.length ? { tool_calls: toolCalls } : {}),
+    };
   }
 
   private async requestChat(
@@ -147,6 +181,38 @@ export class OpenAiCompatibleProvider implements LlmProvider {
     }
 
     return response;
+  }
+
+  private normalizeToolCalls(
+    calls: ChatCompletionToolCall[] | undefined,
+  ): LlmToolCall[] {
+    if (!Array.isArray(calls)) {
+      return [];
+    }
+
+    const toolCalls: LlmToolCall[] = [];
+
+    for (const call of calls) {
+      const name = call.function?.name;
+
+      if (typeof name !== 'string' || !name.trim()) {
+        continue;
+      }
+
+      toolCalls.push({
+        id: typeof call.id === 'string' && call.id ? call.id : randomUUID(),
+        type: 'function',
+        function: {
+          name: name.trim(),
+          arguments:
+            typeof call.function?.arguments === 'string'
+              ? call.function.arguments
+              : JSON.stringify(call.function?.arguments ?? {}),
+        },
+      });
+    }
+
+    return toolCalls;
   }
 
   private parseSseLine(line: string): ParsedSseLine {
